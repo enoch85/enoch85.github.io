@@ -926,8 +926,8 @@ def create_cv(template_path, output_path, image_path, language='en'):
     for job in work_experience:
         # Check if we have a logo for this company - download if needed
         logo_path = None
-        # Map "Previous Sales Career" to HSN Konsult logo
-        if 'Previous Sales Career' in job['title']:
+        # The oldest entry covers three jobs and shows the HSN Konsult logo
+        if 'HSN Konsult' in job['company'] or 'Previous Sales Career' in job['title']:
             company_key = 'HSN Konsult'
             if company_key not in company_logos:
                 # Download HSN Konsult logo
