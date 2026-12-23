@@ -2,19 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+// The script in app/layout.tsx sets data-theme before the first paint.
 function getThemeSnapshot(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "light" || savedTheme === "dark") {
-    return savedTheme;
-  }
-  
-  if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
-  
-  return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function getServerSnapshot(): "light" | "dark" {
@@ -39,7 +29,11 @@ export default function ThemeToggle() {
 
   const toggleTheme = (): void => {
     const newTheme = theme === "light" ? "dark" : "light";
-    localStorage.setItem("theme", newTheme);
+    try {
+      localStorage.setItem("theme", newTheme);
+    } catch {
+      // The browser blocks storage: the choice lasts until the next page load.
+    }
     document.documentElement.setAttribute("data-theme", newTheme);
     emitChange();
   };
