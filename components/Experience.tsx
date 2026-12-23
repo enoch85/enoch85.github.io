@@ -42,7 +42,7 @@ function ExperienceItem({ title, company, period, location, employment, descript
           {highlight && <span className="highlight-badge">{highlight}</span>}
         </div>
       </div>
-      <p className="mb-4 leading-relaxed" style={{ color: 'var(--dark)' }}>
+      <p className="mb-4 leading-relaxed whitespace-pre-line" style={{ color: 'var(--dark)' }}>
         {description}
       </p>
       <div className="flex flex-wrap gap-2">
