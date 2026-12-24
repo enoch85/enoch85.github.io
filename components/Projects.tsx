@@ -1,3 +1,4 @@
+import Section from "@/components/Section";
 
 interface ProjectCardProps {
   title: string;
@@ -37,7 +38,6 @@ function ProjectCard({ title, description, links, stars, forks }: ProjectCardPro
           </a>
         ))}
       </div>
-
     </div>
   );
 }
@@ -46,7 +46,7 @@ export default function Projects() {
   const projects: ProjectCardProps[] = [
     {
       title: 'Nextcloud VM',
-  description: 'Officiell Nextcloud-appliance med interaktiva skript som tar dig från ren server till A+ TLS-härdad instans – inklusive valbara integrationer som Collabora/ONLYOFFICE. Projektet föddes ur behovet att äga min data och göra installationer enkla, blev officiell 2016 och används idag på tusentals servrar världen över.',
+      description: 'Officiell Nextcloud-appliance med interaktiva skript som tar dig från ren server till A+ TLS-härdad instans – inklusive valbara integrationer som Collabora/ONLYOFFICE. Projektet föddes ur behovet att äga min data och göra installationer enkla, blev officiell 2016 och används idag på tusentals servrar världen över.',
       stars: '1.5k',
       forks: '674',
       links: [
@@ -86,18 +86,12 @@ export default function Projects() {
   ];
 
   return (
-    <section className="my-16 px-4">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="section-icon"></div>
-        <h2 className="text-3xl font-semibold">Projekt & Open Source</h2>
-      </div>
-      
+    <Section title="Projekt & Open Source">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {projects.map((project, index) => (
           <ProjectCard key={index} {...project} />
         ))}
       </div>
-
-    </section>
+    </Section>
   );
 }

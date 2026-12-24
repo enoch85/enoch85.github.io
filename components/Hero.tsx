@@ -1,5 +1,3 @@
-"use client";
-
 export default function Hero() {
   return (
     <header className="text-center py-16 md:py-20">
