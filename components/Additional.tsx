@@ -1,9 +1,17 @@
-
+import Section from "@/components/Section";
 import type { ReactNode } from 'react';
 
 interface UniqueItemProps {
   title: string;
-  description: string | ReactNode;
+  description: ReactNode;
+}
+
+function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '2px' }}>
+      {children}
+    </a>
+  );
 }
 
 function UniqueItem({ title, description }: UniqueItemProps) {
@@ -15,7 +23,6 @@ function UniqueItem({ title, description }: UniqueItemProps) {
       <div style={{ color: 'var(--light)', lineHeight: '1.7' }}>
         {description}
       </div>
-
     </div>
   );
 }
@@ -26,8 +33,8 @@ export default function Additional() {
       title: 'Dokumenterad expertis',
       description: (
         <ul className="list-disc pl-5 space-y-1">
-          <li>Grundare och maintainer för <a href="https://nextcloud.com/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '2px' }}>Nextcloud</a>s officiella VM med global distribution via mitt egna företag</li>
-          <li>Talare på <a href="https://owncloud.com/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '2px' }}>ownCloud</a> Conference och Nextcloud Conference i Berlin samt <a href="https://foss-north.se/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '2px' }}>foss-north</a> i Göteborg</li>
+          <li>Grundare och maintainer för <TextLink href="https://nextcloud.com/">Nextcloud</TextLink>s officiella VM med global distribution via mitt egna företag</li>
+          <li>Talare på <TextLink href="https://owncloud.com/">ownCloud</TextLink> Conference och Nextcloud Conference i Berlin samt <TextLink href="https://foss-north.se/">foss-north</TextLink> i Göteborg</li>
           <li>Nutanix ECA-certifierad (Enterprise Cloud Administration)</li>
         </ul>
       ),
@@ -66,18 +73,12 @@ export default function Additional() {
   ];
 
   return (
-    <section className="my-16 px-4">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="section-icon"></div>
-        <h2 className="text-3xl font-semibold">Vad gör mig unik?</h2>
-      </div>
-      
+    <Section title="Vad gör mig unik?">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {uniquePoints.map((point, index) => (
           <UniqueItem key={index} {...point} />
         ))}
       </div>
-
-    </section>
+    </Section>
   );
 }

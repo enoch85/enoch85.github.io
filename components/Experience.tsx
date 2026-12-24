@@ -1,3 +1,4 @@
+import Section from "@/components/Section";
 import Image from 'next/image';
 
 interface ExperienceItemProps {
@@ -32,7 +33,7 @@ function ExperienceItem({ title, company, period, location, employment, descript
           )}
           <div className="flex-1">
             <div className="text-xl md:text-2xl font-semibold mb-1">{title}</div>
-            <div className="company-name font-medium mb-2" style={{ color: 'var(--primary)' }}>{company}</div>
+            <div className="company-name font-medium mb-2">{company}</div>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap text-sm md:text-base" style={{ color: 'var(--light)' }}>
@@ -134,17 +135,12 @@ export default function Experience() {
   ];
 
   return (
-    <section className="my-16 px-4">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="section-icon"></div>
-        <h2 className="text-3xl font-semibold">Arbetslivserfarenhet</h2>
-      </div>
-      
+    <Section title="Arbetslivserfarenhet">
       <div className="timeline">
         {experiences.map((exp, index) => (
           <ExperienceItem key={index} {...exp} />
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
