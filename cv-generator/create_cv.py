@@ -1,6 +1,6 @@
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_PARAGRAPH_ALIGNMENT, WD_ALIGN_PARAGRAPH
+from docx.shared import Pt, Inches
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 import os
@@ -211,7 +211,7 @@ def extract_content_from_repo() -> Dict:
                 if title_match:
                     data['profile_title_sv'] = re.sub(r'\s+', ' ', title_match.group(1)).strip()
                     data['profile_title_en'] = translate_text(data['profile_title_sv'])
-                    print(f"  ✓ Found profile title")
+                    print("  ✓ Found profile title")
                 
                 # Extract the Swedish profile text - look for the max-w-2xl paragraph
                 desc_match = re.search(r'<p className="max-w-2xl[^>]*>\s*(.+?)\s*</p>', content, re.DOTALL)
@@ -220,12 +220,12 @@ def extract_content_from_repo() -> Dict:
                     raw_text = desc_match.group(1)
                     # Remove extra whitespace and newlines but keep sentence structure
                     data['profile_text_sv'] = re.sub(r'\s+', ' ', raw_text).strip()
-                    print(f"  ✓ Found profile text (Swedish)")
+                    print("  ✓ Found profile text (Swedish)")
                     if data['profile_text_sv']:
                         data['profile_text_en'] = translate_text(data['profile_text_sv'])
-                        print(f"  ✓ Translated profile text to English")
+                        print("  ✓ Translated profile text to English")
                     else:
-                        print(f"  ⚠ Profile text was empty after extraction")
+                        print("  ⚠ Profile text was empty after extraction")
         
         # Read Experience.tsx for work history
         exp_path = os.path.join(repo_root, 'components', 'Experience.tsx')
@@ -298,11 +298,7 @@ def extract_content_from_repo() -> Dict:
 # Data
 contact_info = {
     "name": "Daniel Hansson",
-    "email": "mailto@danielhansson.nu",
-    "linkedin": "linkedin.com/in/daniel-hansson-7564a490",
-    "github": "github.com/enoch85",
-    "location": "Genarp, Skåne, Sweden",
-    "website": "rekrytera.danielhansson.nu"
+    "location": "Genarp, Skåne, Sweden"
 }
 
 # Extract content from repository files
@@ -318,10 +314,8 @@ if repo_data:
     
     # Convert extracted experiences to the format needed by create_cv
     work_experience_swedish = []
-    work_experience_english = []
     
     for exp in repo_data.get('experiences', []):
-        # Swedish version
         exp_sv = {
             'title': exp.get('title', ''),
             'company': exp.get('company', ''),
@@ -332,18 +326,6 @@ if repo_data:
             'page_break_before': exp.get('highlight', '') == 'Karriärutveckling'  # Add page break for certain entries
         }
         work_experience_swedish.append(exp_sv)
-        
-        # English version (translate)
-        exp_en = {
-            'title': translate_text(exp.get('title', '')),
-            'company': exp.get('company', ''),  # Keep company names unchanged
-            'location': exp.get('location', ''),
-            'date': exp.get('period', '').replace('Nuvarande', 'Present').replace('Maj', 'May'),
-            'description': translate_text(exp.get('description', '')),
-            'keywords': ', '.join(exp.get('skills', [])),  # Skills are typically in English already
-            'page_break_before': exp.get('highlight', '') == 'Karriärutveckling'
-        }
-        work_experience_english.append(exp_en)
     
     # Convert extracted skills
     it_skills_swedish = {}
@@ -355,20 +337,6 @@ if repo_data:
         skills_list = ', '.join(skill_cat.get('skills', []))
         it_skills_swedish[title_sv] = skills_list
         it_skills_english[title_en] = skills_list
-    
-    # Convert extracted projects
-    projects_swedish = []
-    projects_english = []
-    
-    for proj in repo_data.get('projects', []):
-        projects_swedish.append({
-            'name': proj.get('title', ''),
-            'desc': proj.get('description', '')
-        })
-        projects_english.append({
-            'name': proj.get('title', ''),  # Keep project names in original
-            'desc': translate_text(proj.get('description', ''))
-        })
     
     print("✓ Using dynamically extracted content from repository files")
 else:
@@ -390,7 +358,7 @@ else:
     profile_header_english = "DATACENTER MANAGER • OPERATIONS ENGINEER"
     company_logos = {}
     
-    # Fallback skills and projects  
+    # Fallback skills
     it_skills_swedish = {
         "Virtualisering & Hypervisors": "VMware vSphere/ESX, Nutanix AHV, Hyper-V, Proxmox VE, HCI",
         "OS & Servrar": "Linux (Ubuntu/Debian/Alpine), Windows Server, AD, Exchange, Azure, Docker",
@@ -692,70 +660,6 @@ languages_english = [
     "Portuguese (Beginner)"
 ]
 
-def set_table_borders_to_none(table):
-    """
-    Removes borders from a table by setting all border elements to nil.
-    Also attempts to clear cell borders.
-    """
-    tbl = table._tbl
-    tblPr = tbl.tblPr
-    
-    # 1. Remove tblStyle to prevent style inheritance
-    tblStyle = tblPr.first_child_found_in("w:tblStyle")
-    if tblStyle is not None:
-        tblPr.remove(tblStyle)
-
-    # 2. Remove tblLook to prevent conditional formatting
-    tblLook = tblPr.first_child_found_in("w:tblLook")
-    if tblLook is not None:
-        tblPr.remove(tblLook)
-    
-    # 3. Create and set Table Borders (tblBorders)
-    # Remove existing if any
-    existing_borders = tblPr.first_child_found_in("w:tblBorders")
-    if existing_borders is not None:
-        tblPr.remove(existing_borders)
-    
-    tblBorders = OxmlElement('w:tblBorders')
-    for border_name in ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']:
-        border = OxmlElement(f'w:{border_name}')
-        border.set(qn('w:val'), 'none')
-        border.set(qn('w:sz'), '0')
-        border.set(qn('w:space'), '0')
-        border.set(qn('w:color'), 'FFFFFF')
-        tblBorders.append(border)
-    
-    # Insert tblBorders in correct position
-    # Order: tblW -> tblBorders -> tblLayout
-    # We will append it, but if tblLayout exists, insert before it.
-    
-    tblLayout = tblPr.first_child_found_in("w:tblLayout")
-    if tblLayout is not None:
-        tblLayout.addprevious(tblBorders)
-    else:
-        tblPr.append(tblBorders)
-
-    # 4. Cell Borders (tcBorders) - Iterate through all cells
-    for row in table.rows:
-        for cell in row.cells:
-            tc = cell._tc
-            tcPr = tc.get_or_add_tcPr()
-            tcBorders = tcPr.first_child_found_in("w:tcBorders")
-            if tcBorders is not None:
-                tcPr.remove(tcBorders)
-            
-            # Explicitly set nil borders for cell
-            # NOTE: tcBorders does NOT support insideH/insideV, only top/left/bottom/right/tl2br/tr2bl
-            tcBorders = OxmlElement('w:tcBorders')
-            tcPr.append(tcBorders)
-            for border_name in ['top', 'left', 'bottom', 'right']:
-                border = OxmlElement(f'w:{border_name}')
-                border.set(qn('w:val'), 'none')
-                border.set(qn('w:sz'), '0')
-                border.set(qn('w:space'), '0')
-                border.set(qn('w:color'), 'FFFFFF')
-                tcBorders.append(border)
-
 def create_cv(template_path, output_path, image_path, language='en'):
     """
     Create a CV document in the specified language.
@@ -826,7 +730,6 @@ def create_cv(template_path, output_path, image_path, language='en'):
         # Convert inline image to floating (anchored) image
         # This allows text to wrap around it
         from docx.oxml import parse_xml
-        from docx.oxml.ns import nsdecls
         
         # Get the inline shape element
         inline = inline_shape._inline
@@ -922,35 +825,11 @@ def create_cv(template_path, output_path, image_path, language='en'):
     # Work Experience
     add_header(work_exp_header)
     
-    # Download logos on the fly for each job
     for job in work_experience:
-        # Check if we have a logo for this company - download if needed
         logo_path = None
         # The oldest entry covers three jobs and shows the HSN Konsult logo
         if 'HSN Konsult' in job['company'] or 'Previous Sales Career' in job['title']:
-            company_key = 'HSN Konsult'
-            if company_key not in company_logos:
-                # Download HSN Konsult logo
-                try:
-                    response_web = requests.get("https://rekrytera.danielhansson.nu", timeout=5)
-                    soup_web = BeautifulSoup(response_web.text, 'html.parser')
-                    imgs = soup_web.find_all('img', alt=True)
-                    for img in imgs:
-                        if company_key.lower() in img.get('alt', '').lower():
-                            src = img.get('src')
-                            if src:
-                                ext = src.split('.')[-1] if '.' in src else 'png'
-                                logo_file = company_key.lower().replace(' ', '-') + f'-logo.{ext}'
-                                downloaded = download_logo(src, logo_file)
-                                if downloaded:
-                                    company_logos[company_key] = downloaded
-                                    print(f"  ✓ Downloaded {company_key} logo")
-                                break
-                except:
-                    pass
-            
-            if company_key in company_logos:
-                logo_path = company_logos[company_key]
+            logo_path = company_logos.get('HSN Konsult')
         else:
             # Regular company matching
             for company_key in ['InfraCom', 'Redpill Linpro', 'T&M Hansson IT', 'SenseNode', 'Vessinge IT', 'Örestad Linux']:
@@ -962,33 +841,12 @@ def create_cv(template_path, output_path, image_path, language='en'):
                     if logo_key in company_logos:
                         logo_path = company_logos[logo_key]
                     elif company_key not in company_logos:
-                        # Try to load from file or download
                         logo_filename = 'orestad-logo.png' if company_key == 'Örestad Linux' else company_key.lower().replace(' ', '-') + '-logo.png'
                         logo_filepath = os.path.join(os.path.dirname(__file__), '..', 'logos', logo_filename)
                         if os.path.exists(logo_filepath):
                             company_logos[company_key] = logo_filepath
                             logo_path = logo_filepath
                             print(f"  ✓ Using existing {company_key} logo")
-                        else:
-                            # Try to download from website
-                            try:
-                                response_web = requests.get("https://rekrytera.danielhansson.nu", timeout=5)
-                                soup_web = BeautifulSoup(response_web.text, 'html.parser')
-                                imgs = soup_web.find_all('img', alt=True)
-                                for img in imgs:
-                                    if company_key.lower() in img.get('alt', '').lower():
-                                        src = img.get('src')
-                                        if src:
-                                            ext = src.split('.')[-1] if '.' in src else 'png'
-                                            logo_file = company_key.lower().replace(' ', '-') + f'-logo.{ext}'
-                                            downloaded = download_logo(src, logo_file)
-                                            if downloaded:
-                                                company_logos[company_key] = downloaded
-                                                logo_path = downloaded
-                                                print(f"  ✓ Downloaded {company_key} logo")
-                                            break
-                            except:
-                                pass
                     break
         
         # Add page break if specified
