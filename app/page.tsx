@@ -7,6 +7,9 @@ import Additional from "@/components/Additional";
 import ThemeToggle from "@/components/ThemeToggle";
 import LastUpdated from "@/components/LastUpdated";
 
+// Without this, a static export refuses the uncached fetch in components/Projects.tsx.
+export const dynamic = "force-static";
+
 export default function Home() {
   return (
     <div className="min-h-screen">

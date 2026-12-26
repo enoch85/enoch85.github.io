@@ -1,3 +1,4 @@
+import Section from "@/components/Section";
 
 interface SkillCategoryProps {
   title: string;
@@ -17,7 +18,6 @@ function SkillCategory({ title, skills }: SkillCategoryProps) {
           </span>
         ))}
       </div>
-
     </div>
   );
 }
@@ -51,18 +51,12 @@ export default function Skills() {
   ];
 
   return (
-    <section className="my-16 px-4">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="section-icon"></div>
-        <h2 className="text-3xl font-semibold">Teknisk kompetens</h2>
-      </div>
-      
+    <Section title="Teknisk kompetens">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {skillCategories.map((category, index) => (
           <SkillCategory key={index} {...category} />
         ))}
       </div>
-
-    </section>
+    </Section>
   );
 }

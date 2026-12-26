@@ -7,8 +7,6 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true, // Required for static export
   },
-  // For deployment to rekrytera.danielhansson.nu
-  basePath: '',
 };
 
 export default nextConfig;

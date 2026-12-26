@@ -1,7 +1,7 @@
 import { execSync } from 'child_process';
 
 export default function LastUpdated() {
-  let lastUpdated = 'okänt datum';
+  let lastUpdated: string;
   
   try {
     // Hämta senaste commit-datum från git
@@ -11,7 +11,7 @@ export default function LastUpdated() {
     }).trim().replace(/"/g, '');
     
     lastUpdated = gitDate;
-  } catch (error) {
+  } catch {
     // Om git inte finns eller kommandot misslyckas, använd build-datum
     const now = new Date();
     lastUpdated = now.toISOString().split('T')[0];
